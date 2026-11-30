@@ -597,37 +597,34 @@
     /* ── Bagrut screen ── */
     #bagrut-screen { display:none; }
     #bagrut-screen.visible { display:block; }
-    .bg-header { background:linear-gradient(135deg,#7c3aed,#4f46e5); padding:16px 20px; display:flex; align-items:center; justify-content:space-between; }
-    .bg-header h1 { color:#fff; font-size:1.2rem; font-weight:800; }
-    .bg-header .back-btn { background:rgba(255,255,255,0.18); border:none; color:#fff; padding:7px 14px; border-radius:30px; font-size:0.85rem; cursor:pointer; font-family:inherit; }
-    .bg-filter-bar { background:#ede9fe; padding:10px 16px; display:flex; gap:8px; justify-content:center; border-bottom:1px solid #e5e7eb; flex-wrap:wrap; }
-    .bg-filter-btn { background:#fff; border:2px solid #e5e7eb; color:#6b7280; padding:5px 16px; border-radius:20px; font-size:0.88rem; cursor:pointer; font-family:inherit; font-weight:600; transition:.15s; }
-    .bg-filter-btn:hover { border-color:#7c3aed; color:#7c3aed; }
-    .bg-filter-btn.active { background:#7c3aed; border-color:#7c3aed; color:#fff; }
-    .bg-progress-wrap { padding:12px 20px 0; }
-    .bg-progress-info { display:flex; justify-content:space-between; font-size:0.82rem; color:#6b7280; margin-bottom:5px; }
-    .bg-bar { height:6px; background:#e5e7eb; border-radius:3px; overflow:hidden; }
-    .bg-bar-fill { height:100%; background:linear-gradient(90deg,#16a34a,#86efac); border-radius:3px; transition:.4s; width:0%; }
-    .bg-card-area { padding:20px; }
-    .bg-card { background:#fff; border-radius:18px; box-shadow:0 4px 24px rgba(124,58,237,0.13); min-height:200px; cursor:pointer; position:relative; transition:transform .45s cubic-bezier(.4,0,.2,1); transform-style:preserve-3d; }
+    .bg-filter-bar { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:16px; }
+    .bg-filter-btn { background:#1e293b; border:1px solid #334155; color:#94a3b8; padding:6px 16px; border-radius:20px; font-size:0.85rem; cursor:pointer; font-family:inherit; font-weight:600; transition:.15s; }
+    .bg-filter-btn:hover { border-color:#3b82f6; color:#3b82f6; }
+    .bg-filter-btn.active { background:#3b82f622; border-color:#3b82f6; color:#3b82f6; }
+    .bg-progress-wrap { margin-bottom:16px; }
+    .bg-progress-info { display:flex; justify-content:space-between; font-size:13px; color:#94a3b8; margin-bottom:6px; }
+    .bg-bar { height:6px; background:#1e293b; border-radius:3px; overflow:hidden; }
+    .bg-bar-fill { height:100%; background:linear-gradient(90deg,#22c55e,#16a34a); border-radius:3px; transition:.4s; width:0%; }
+    .bg-card-area { margin-bottom:16px; }
+    .bg-card { background:#1e293b; border:2px solid #334155; border-radius:16px; min-height:200px; cursor:pointer; position:relative; transition:transform .45s cubic-bezier(.4,0,.2,1); transform-style:preserve-3d; }
     .bg-card.flipped { transform:rotateY(180deg); }
-    .bg-card-face { position:absolute; width:100%; min-height:200px; backface-visibility:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; }
-    .bg-card-back { transform:rotateY(180deg); }
-    .bg-word { font-size:1.9rem; font-weight:800; color:#1e1b4b; line-height:1.2; margin-bottom:8px; direction:ltr; }
-    .bg-pos { background:#ede9fe; color:#7c3aed; font-size:0.78rem; padding:3px 12px; border-radius:20px; font-weight:600; direction:ltr; }
-    .bg-flip-hint { position:absolute; bottom:14px; font-size:0.75rem; color:#9ca3af; }
-    .bg-meaning { font-size:1.2rem; font-weight:700; color:#7c3aed; direction:ltr; }
-    .bg-meaning-sub { font-size:0.9rem; color:#6b7280; margin-top:8px; direction:ltr; }
-    .bg-no-meaning { color:#9ca3af; font-size:0.95rem; font-style:italic; }
-    .bg-speak-btn { position:absolute; top:12px; left:12px; background:none; border:none; font-size:1.5rem; cursor:pointer; padding:4px 6px; border-radius:50%; transition:.15s; }
-    .bg-speak-btn:hover { background:#ede9fe; }
-    .bg-actions { display:flex; gap:14px; padding:0 20px 20px; }
-    .bg-btn-know { flex:1; background:#dcfce7; border:2px solid #16a34a; color:#16a34a; padding:14px; border-radius:18px; font-size:1rem; font-weight:700; cursor:pointer; font-family:inherit; }
-    .bg-btn-know:hover { background:#16a34a; color:#fff; }
-    .bg-btn-skip { flex:1; background:#fee2e2; border:2px solid #dc2626; color:#dc2626; padding:14px; border-radius:18px; font-size:1rem; font-weight:700; cursor:pointer; font-family:inherit; }
-    .bg-btn-skip:hover { background:#dc2626; color:#fff; }
-    .bg-empty { text-align:center; padding:40px 20px; color:#6b7280; }
-    .bg-reset-btn { background:#7c3aed; color:#fff; border:none; padding:12px 24px; border-radius:14px; font-size:0.95rem; font-weight:700; cursor:pointer; margin-top:16px; font-family:inherit; }
+    .bg-card-face { position:absolute; width:100%; min-height:200px; backface-visibility:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px 24px; text-align:center; border-radius:16px; }
+    .bg-card-back { transform:rotateY(180deg); background:#1e293b; }
+    .bg-word { font-size:36px; font-weight:700; color:#f1f5f9; line-height:1.2; margin-bottom:10px; direction:ltr; }
+    .bg-pos { background:#22c55e22; color:#22c55e; font-size:11px; padding:3px 10px; border-radius:12px; font-weight:700; direction:ltr; letter-spacing:.5px; }
+    .bg-flip-hint { position:absolute; bottom:14px; font-size:12px; color:#475569; }
+    .bg-meaning { font-size:24px; font-weight:700; color:#60a5fa; direction:rtl; margin-bottom:8px; }
+    .bg-meaning-sub { font-size:13px; color:#475569; margin-top:6px; direction:ltr; }
+    .bg-no-meaning { color:#475569; font-size:14px; font-style:italic; }
+    .bg-speak-btn { position:absolute; top:12px; left:12px; background:#1e3a5f; border:1px solid #3b82f6; border-radius:50%; width:36px; height:36px; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:.15s; }
+    .bg-speak-btn:hover { background:#1e40af; }
+    .bg-actions { display:flex; gap:12px; }
+    .bg-btn-know { flex:1; background:#22c55e22; border:1px solid #22c55e44; color:#22c55e; padding:12px; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; transition:.15s; }
+    .bg-btn-know:hover { background:#22c55e33; }
+    .bg-btn-skip { flex:1; background:#ef444422; border:1px solid #ef444444; color:#ef4444; padding:12px; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; transition:.15s; }
+    .bg-btn-skip:hover { background:#ef444433; }
+    .bg-empty { text-align:center; padding:40px 20px; color:#94a3b8; }
+    .bg-reset-btn { background:#3b82f6; color:#fff; border:none; padding:12px 24px; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer; margin-top:16px; font-family:inherit; }
   </style>
 </head>
 <body>
@@ -930,7 +927,7 @@
 
   <!-- Bagrut screen -->
   <div id="bagrut-screen">
-    <div class="bg-header">
+    <div class="header">
       <h1>🎓 מילים לבגרות</h1>
       <button class="back-btn" onclick="closeBagrut()">← חזור</button>
     </div>
