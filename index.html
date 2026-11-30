@@ -944,9 +944,17 @@
       </div>
       <div class="bg-bar"><div class="bg-bar-fill" id="bg-bar-fill"></div></div>
     </div>
+    <div class="review-banner" id="bg-review-banner">
+      <span id="bg-review-banner-text">יש מילים שלא ידעת</span>
+      <button class="review-btn" onclick="startBgReview()">🔁 חזור עליהן</button>
+    </div>
+    <div class="review-mode-bar" id="bg-review-mode-bar">
+      <span>🔁 מצב חזרה — מילים שלא ידעת</span>
+      <button class="exit-review-btn" onclick="exitBgReview()">← חזור לכולן</button>
+    </div>
     <div class="bg-card-area" id="bg-card-area"></div>
     <div class="bg-actions" id="bg-actions">
-      <button class="bg-btn-skip" onclick="bgSkip()">✗ דלג</button>
+      <button class="bg-btn-skip" onclick="bgSkip()">✗ לא יודע</button>
       <button class="bg-btn-know" onclick="bgKnow()">✓ יודע!</button>
     </div>
   </div>
@@ -3206,16 +3214,25 @@ const BAGRUT_WORDS = [
 
 // ── Bagrut state ──
 let bgKnown = new Set(JSON.parse(localStorage.getItem('bagrut_known')||'[]'));
+let bgUnknown = new Set(JSON.parse(localStorage.getItem('bagrut_unknown')||'[]'));
 let bgSelectedList = localStorage.getItem('bagrut_list')||'all';
 let bgDeck = [];
 let bgCurrent = 0;
 let bgFlipped = false;
+let bgReviewMode = false;
 
-function saveBgKnown(){ localStorage.setItem('bagrut_known',JSON.stringify([...bgKnown])); }
+function saveBgProgress(){
+  localStorage.setItem('bagrut_known',JSON.stringify([...bgKnown]));
+  localStorage.setItem('bagrut_unknown',JSON.stringify([...bgUnknown]));
+}
 
 function buildBgDeck(){
   const base = bgSelectedList==='all' ? BAGRUT_WORDS : BAGRUT_WORDS.filter(w=>w.list===bgSelectedList);
-  bgDeck = base.filter(w=>!bgKnown.has(w.en));
+  if(bgReviewMode){
+    bgDeck = base.filter(w=>bgUnknown.has(w.en));
+  } else {
+    bgDeck = base.filter(w=>!bgKnown.has(w.en));
+  }
   for(let i=bgDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bgDeck[i],bgDeck[j]]=[bgDeck[j],bgDeck[i]];}
   bgCurrent=0;
 }
@@ -3244,10 +3261,15 @@ function bgUpdateProgress(){
 function bgRender(){
   const area=document.getElementById('bg-card-area');
   const actions=document.getElementById('bg-actions');
+  const banner=document.getElementById('bg-review-banner');
+  const modeBar=document.getElementById('bg-review-mode-bar');
   if(bgDeck.length===0){
-    const kn=bgKnownCount(),total=bgTotalCount();
-    area.innerHTML='<div class="bg-empty"><div style="font-size:3rem">🎉</div><h2 style="font-size:1.4rem;margin:12px 0;color:#1e1b4b">כל הכבוד!</h2><p>סיימת '+kn+' מתוך '+total+' מילים</p><button class="bg-reset-btn" onclick="bgReset()">🔄 חזור על הכל</button></div>';
-    actions.style.display='none';return;
+    const msg=bgReviewMode?'סיימת את כל מילים לחזרה! 🙌':'כל המילים ידועות! 🎉';
+    area.innerHTML='<div class="bg-empty"><div style="font-size:3rem">'+(bgReviewMode?'🙌':'🎉')+'</div><h2 style="font-size:1.4rem;margin:12px 0;color:#e2e8f0">'+msg+'</h2>'+(bgReviewMode?'<button class="bg-reset-btn" onclick="exitBgReview()">← חזור לכולן</button>':'')+'</div>';
+    actions.style.display='none';
+    banner.classList.remove('visible');
+    modeBar.classList.toggle('visible',bgReviewMode);
+    return;
   }
   actions.style.display='flex';
   bgFlipped=false;
@@ -3255,6 +3277,21 @@ function bgRender(){
   const posTag=w.pos?'<span class="bg-pos">'+w.pos+'</span>':'';
   const back=bgBuildBack(w);
   area.innerHTML='<div style="perspective:1000px"><div class="bg-card" id="bg-main-card" onclick="bgFlip()"><div class="bg-card-face"><button class="bg-speak-btn" onclick="bgSpeak(event)">🔊</button><div class="bg-word">'+w.en+'</div>'+posTag+'<div class="bg-flip-hint">לחץ להפוך 👆</div></div><div class="bg-card-face bg-card-back"><button class="bg-speak-btn" onclick="bgSpeak(event)">🔊</button>'+back+'</div></div></div>';
+  // banner logic
+  const base=bgSelectedList==='all'?BAGRUT_WORDS:BAGRUT_WORDS.filter(w=>w.list===bgSelectedList);
+  const unknownCount=base.filter(w=>bgUnknown.has(w.en)).length;
+  if(bgReviewMode){
+    banner.classList.remove('visible');
+    modeBar.classList.add('visible');
+  } else {
+    modeBar.classList.remove('visible');
+    if(unknownCount>0){
+      banner.classList.add('visible');
+      document.getElementById('bg-review-banner-text').textContent='יש '+unknownCount+' מילים שלא ידעת';
+    } else {
+      banner.classList.remove('visible');
+    }
+  }
 }
 
 function bgBuildBack(w){
@@ -3283,7 +3320,10 @@ function bgSpeak(e){
 
 function bgKnow(){
   if(!bgDeck.length)return;
-  bgKnown.add(bgDeck[bgCurrent].en);saveBgKnown();
+  const w=bgDeck[bgCurrent];
+  bgKnown.add(w.en);
+  bgUnknown.delete(w.en);
+  saveBgProgress();
   bgDeck.splice(bgCurrent,1);
   if(bgCurrent>=bgDeck.length)bgCurrent=0;
   bgUpdateProgress();bgRender();
@@ -3291,11 +3331,23 @@ function bgKnow(){
 
 function bgSkip(){
   if(!bgDeck.length)return;
+  bgUnknown.add(bgDeck[bgCurrent].en);
+  saveBgProgress();
   bgCurrent=(bgCurrent+1)%bgDeck.length;
   bgRender();
 }
 
 function bgReset(){
+  buildBgDeck();bgRender();bgUpdateProgress();
+}
+
+function startBgReview(){
+  bgReviewMode=true;
+  buildBgDeck();bgRender();bgUpdateProgress();
+}
+
+function exitBgReview(){
+  bgReviewMode=false;
   buildBgDeck();bgRender();bgUpdateProgress();
 }
 
