@@ -1,4 +1,4 @@
-const CACHE = 'amirant-v23';
+const CACHE = 'amirant-v24';
 const STATIC = [
   '/amirant-flashcards/manifest.json',
   '/amirant-flashcards/icon.svg',
