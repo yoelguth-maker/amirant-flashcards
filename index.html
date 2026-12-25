@@ -3541,7 +3541,7 @@ const bgAiCache={};
 function bgEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function bgNoNikud(s){return s.replace(/[֑-ׇ]/g,'');}
 function bgAiTerm(en){
-  return en.split(' or ')[0].replace(/\([^)]*\)/g,' ').replace(/\bsth\b/g,'something').replace(/\bsb\b/g,'somebody').replace(/,\s*etc\.?/g,'').replace(/\s+/g,' ').trim();
+  return en.replace(/^([a-z-]+)\/[a-z-]+$/i,'$1').split(' or ')[0].replace(/\([^)]*\)/g,' ').replace(/\bsth\b/g,'something').replace(/\bsb\b/g,'somebody').replace(/,\s*etc\.?/g,'').replace(/\s+/g,' ').trim();
 }
 async function bgGtx(q,dts){
   const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=iw&'+dts+'&q='+encodeURIComponent(q));
@@ -3577,9 +3577,9 @@ async function bgAiFetch(term){
   }
   let defs=[];
   if(d&&d[0]&&d[0].meanings){
-    d[0].meanings.forEach(m=>m.definitions.slice(0,2).forEach(df=>defs.push({pos:m.partOfSpeech,en:df.definition,ex:df.example||''})));
+    d[0].meanings.forEach(m=>m.definitions.slice(0,1).forEach(df=>defs.push({pos:m.partOfSpeech,en:df.definition,ex:df.example||''})));
   }else if(g&&g[12]){
-    g[12].forEach(m=>m[1].slice(0,2).forEach(df=>defs.push({pos:'',en:df[0],ex:''})));
+    g[12].forEach(m=>m[1].slice(0,1).forEach(df=>defs.push({pos:'',en:df[0],ex:''})));
   }
   defs=defs.slice(0,3);
   let exs=defs.filter(x=>x.ex).map(x=>x.ex);
@@ -3597,6 +3597,7 @@ async function bgAiFetch(term){
     html+='<div class="bg-ai-h">דוגמאות</div>';
     exs.forEach((x,i)=>{html+='<div class="bg-ai-row"><div class="bg-ai-en" dir="ltr" style="color:#f1f5f9">'+bgEsc(x)+'</div>'+(exHe[i]?bgEsc(exHe[i]):'')+'</div>';});
   }
+  if(!isWord&&!defs.length)html+='<div class="bg-ai-en" style="text-align:center;margin-top:10px">ביטוי — להסבר ולדוגמאות מלאים לחץ על "עוד בגוגל"</div>';
   return html||'<div class="bg-ai-row">לא נמצא מידע על המילה הזו.</div>';
 }
 function bgAiShow(word,html,term){
