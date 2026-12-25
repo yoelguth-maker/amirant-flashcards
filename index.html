@@ -620,6 +620,15 @@
     .bg-speak-btn:hover { background:#1e40af; }
     .bg-ai-btn { margin-top:14px; background:#1e3a5f; border:1px solid #3b82f6; color:#93c5fd; border-radius:20px; padding:8px 18px; font-size:0.9rem; font-family:inherit; cursor:pointer; transition:.15s; }
     .bg-ai-btn:hover { background:#1e40af; color:#fff; }
+    #bg-ai-modal { position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:9999; display:none; align-items:flex-end; justify-content:center; }
+    #bg-ai-modal.open { display:flex; }
+    .bg-ai-sheet { background:#1e293b; border:1px solid #334155; border-radius:16px 16px 0 0; width:100%; max-width:560px; max-height:85vh; overflow-y:auto; padding:18px 20px 24px; color:#f1f5f9; direction:rtl; text-align:right; }
+    .bg-ai-top { display:flex; justify-content:space-between; align-items:center; font-size:1.2rem; margin-bottom:6px; }
+    .bg-ai-top button { background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer; }
+    .bg-ai-h { color:#60a5fa; font-weight:700; margin:14px 0 6px; font-size:0.95rem; }
+    .bg-ai-row { background:#0f172a; border-radius:10px; padding:10px 12px; margin-bottom:6px; line-height:1.5; font-size:0.95rem; }
+    .bg-ai-en { color:#94a3b8; font-size:0.85rem; margin-top:4px; text-align:left; }
+    #bg-ai-google { display:block; margin-top:16px; text-align:center; color:#93c5fd; text-decoration:underline; }
     .bg-actions { display:flex; gap:12px; }
     .bg-btn-know { flex:1; background:#22c55e22; border:1px solid #22c55e44; color:#22c55e; padding:12px; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; transition:.15s; }
     .bg-btn-know:hover { background:#22c55e33; }
@@ -3528,12 +3537,85 @@ function bgBuildBack(w){
   return p.join('');
 }
 
-function bgAskAI(e){
+const bgAiCache={};
+function bgEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function bgNoNikud(s){return s.replace(/[֑-ׇ]/g,'');}
+function bgAiTerm(en){
+  return en.split(' or ')[0].replace(/\([^)]*\)/g,' ').replace(/\bsth\b/g,'something').replace(/\bsb\b/g,'somebody').replace(/,\s*etc\.?/g,'').replace(/\s+/g,' ').trim();
+}
+async function bgGtx(q,dts){
+  const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=iw&'+dts+'&q='+encodeURIComponent(q));
+  if(!r.ok)throw new Error('gtx');
+  return r.json();
+}
+async function bgHe(q){
+  try{const d=await bgGtx(q,'dt=t');return bgNoNikud(d[0].map(x=>x[0]).join(''));}catch(_){return '';}
+}
+async function bgAiFetch(term){
+  const isWord=/^[a-z-]+$/i.test(term);
+  const [g,d]=await Promise.all([
+    bgGtx(term,'dt=t&dt=bd&dt=md&dt=ex').catch(()=>null),
+    isWord?fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(term)).then(r=>r.ok?r.json():null).catch(()=>null):Promise.resolve(null)
+  ]);
+  if(!g&&!d)throw new Error('none');
+  let html='';
+  if(g){
+    if(g[1]&&g[1].length){
+      html+='<div class="bg-ai-h">תרגומים אפשריים</div>';
+      g[1].slice(0,4).forEach(p=>{html+='<div class="bg-ai-row"><b>'+bgEsc(bgNoNikud(p[0]))+':</b> '+bgEsc(bgNoNikud(p[1].slice(0,5).join('، ')))+'</div>';});
+    }else if(g[0]){
+      html+='<div class="bg-ai-h">תרגום</div><div class="bg-ai-row">'+bgEsc(bgNoNikud(g[0].map(x=>x[0]).join('')))+'</div>';
+    }
+  }
+  let defs=[];
+  if(d&&d[0]&&d[0].meanings){
+    d[0].meanings.forEach(m=>m.definitions.slice(0,2).forEach(df=>defs.push({pos:m.partOfSpeech,en:df.definition,ex:df.example||''})));
+  }else if(g&&g[12]){
+    g[12].forEach(m=>m[1].slice(0,2).forEach(df=>defs.push({pos:'',en:df[0],ex:''})));
+  }
+  defs=defs.slice(0,3);
+  let exs=defs.filter(x=>x.ex).map(x=>x.ex);
+  if(!exs.length&&g&&g[13]&&g[13][0])exs=g[13][0].slice(0,2).map(x=>x[0].replace(/<\/?b>/g,''));
+  exs=exs.slice(0,2);
+  const [defHe,exHe]=await Promise.all([Promise.all(defs.map(x=>bgHe(x.en))),Promise.all(exs.map(x=>bgHe(x)))]);
+  if(defs.length){
+    html+='<div class="bg-ai-h">הסבר</div>';
+    defs.forEach((x,i)=>{html+='<div class="bg-ai-row">'+(defHe[i]?bgEsc(defHe[i]):'')+'<div class="bg-ai-en" dir="ltr">'+(x.pos?'<i>'+bgEsc(x.pos)+'</i> · ':'')+bgEsc(x.en)+'</div></div>';});
+  }
+  const syn=d&&d[0]&&d[0].meanings?[].concat(...d[0].meanings.map(m=>m.synonyms||[])).slice(0,6):[];
+  if(syn.length)html+='<div class="bg-ai-h">מילים נרדפות</div><div class="bg-ai-row" dir="ltr" style="text-align:left">'+bgEsc(syn.join(', '))+'</div>';
+  if(exs.length){
+    html+='<div class="bg-ai-h">דוגמאות</div>';
+    exs.forEach((x,i)=>{html+='<div class="bg-ai-row"><div class="bg-ai-en" dir="ltr" style="color:#f1f5f9">'+bgEsc(x)+'</div>'+(exHe[i]?bgEsc(exHe[i]):'')+'</div>';});
+  }
+  return html||'<div class="bg-ai-row">לא נמצא מידע על המילה הזו.</div>';
+}
+function bgAiShow(word,html,term){
+  let m=document.getElementById('bg-ai-modal');
+  if(!m){
+    m=document.createElement('div');m.id='bg-ai-modal';
+    m.onclick=function(ev){if(ev.target===m)m.classList.remove('open');};
+    m.innerHTML='<div class="bg-ai-sheet"><div class="bg-ai-top"><b id="bg-ai-title" dir="ltr"></b><button onclick="document.getElementById(\'bg-ai-modal\').classList.remove(\'open\')">✕</button></div><div id="bg-ai-body"></div><a id="bg-ai-google" target="_blank" rel="noopener">🔍 עוד בגוגל</a></div>';
+    document.body.appendChild(m);
+  }
+  document.getElementById('bg-ai-title').textContent=word;
+  document.getElementById('bg-ai-body').innerHTML=html;
+  document.getElementById('bg-ai-google').href='https://www.google.com/search?q='+encodeURIComponent('"'+term+'" משמעות בעברית ודוגמאות');
+  m.classList.add('open');
+}
+async function bgAskAI(e){
   e.stopPropagation();
   if(!bgDeck.length)return;
-  const word=bgDeck[bgCurrent].en.replace(/\bsth\b/g,'something').replace(/\bsb\b/g,'somebody');
-  const q='"'+word+'" משמעות בעברית ודוגמאות';
-  window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener');
+  const word=bgDeck[bgCurrent].en,term=bgAiTerm(word);
+  if(bgAiCache[term]){bgAiShow(word,bgAiCache[term],term);return;}
+  bgAiShow(word,'<div class="bg-ai-row">⏳ מחפש...</div>',term);
+  try{
+    const html=await bgAiFetch(term);
+    bgAiCache[term]=html;
+    if(document.getElementById('bg-ai-title').textContent===word)bgAiShow(word,html,term);
+  }catch(_){
+    if(document.getElementById('bg-ai-title').textContent===word)bgAiShow(word,'<div class="bg-ai-row">לא הצלחתי להביא מידע (בדוק חיבור לאינטרנט).</div>',term);
+  }
 }
 function bgFlip(){
   const c=document.getElementById('bg-main-card');
