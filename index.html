@@ -606,9 +606,9 @@
     .bg-bar { height:6px; background:#1e293b; border-radius:3px; overflow:hidden; }
     .bg-bar-fill { height:100%; background:linear-gradient(90deg,#22c55e,#16a34a); border-radius:3px; transition:.4s; width:0%; }
     .bg-card-area { margin-bottom:16px; }
-    .bg-card { background:#1e293b; border:2px solid #334155; border-radius:16px; min-height:200px; cursor:pointer; position:relative; transition:transform .45s cubic-bezier(.4,0,.2,1); transform-style:preserve-3d; }
+    .bg-card { background:#1e293b; border:2px solid #334155; border-radius:16px; min-height:270px; cursor:pointer; position:relative; transition:transform .45s cubic-bezier(.4,0,.2,1); transform-style:preserve-3d; }
     .bg-card.flipped { transform:rotateY(180deg); }
-    .bg-card-face { position:absolute; width:100%; min-height:200px; backface-visibility:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px 24px; text-align:center; border-radius:16px; }
+    .bg-card-face { position:absolute; width:100%; min-height:270px; backface-visibility:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px 24px; text-align:center; border-radius:16px; }
     .bg-card-back { transform:rotateY(180deg); background:#1e293b; }
     .bg-word { font-size:36px; font-weight:700; color:#f1f5f9; line-height:1.2; margin-bottom:10px; direction:ltr; }
     .bg-pos { background:#22c55e22; color:#22c55e; font-size:11px; padding:3px 10px; border-radius:12px; font-weight:700; direction:ltr; letter-spacing:.5px; }
@@ -618,6 +618,8 @@
     .bg-no-meaning { color:#475569; font-size:14px; font-style:italic; }
     .bg-speak-btn { position:absolute; top:12px; left:12px; background:#1e3a5f; border:1px solid #3b82f6; border-radius:50%; width:36px; height:36px; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:.15s; }
     .bg-speak-btn:hover { background:#1e40af; }
+    .bg-ai-btn { margin-top:14px; background:#1e3a5f; border:1px solid #3b82f6; color:#93c5fd; border-radius:20px; padding:8px 18px; font-size:0.9rem; font-family:inherit; cursor:pointer; transition:.15s; }
+    .bg-ai-btn:hover { background:#1e40af; color:#fff; }
     .bg-actions { display:flex; gap:12px; }
     .bg-btn-know { flex:1; background:#22c55e22; border:1px solid #22c55e44; color:#22c55e; padding:12px; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; transition:.15s; }
     .bg-btn-know:hover { background:#22c55e33; }
@@ -3498,7 +3500,7 @@ function bgRender(){
   const w=bgDeck[bgCurrent];
   const posTag=w.pos?'<span class="bg-pos">'+w.pos+'</span>':'';
   const back=bgBuildBack(w);
-  area.innerHTML='<div style="perspective:1000px"><div class="bg-card" id="bg-main-card" onclick="bgFlip()"><div class="bg-card-face"><button class="bg-speak-btn" onclick="bgSpeak(event)">🔊</button><div class="bg-word">'+w.en+'</div>'+posTag+'<div class="bg-flip-hint">לחץ להפוך 👆</div></div><div class="bg-card-face bg-card-back"><button class="bg-speak-btn" onclick="bgSpeak(event)">🔊</button>'+back+'</div></div></div>';
+  area.innerHTML='<div style="perspective:1000px"><div class="bg-card" id="bg-main-card" onclick="bgFlip()"><div class="bg-card-face"><button class="bg-speak-btn" onclick="bgSpeak(event)">🔊</button><div class="bg-word">'+w.en+'</div>'+posTag+'<div class="bg-flip-hint">לחץ להפוך 👆</div></div><div class="bg-card-face bg-card-back"><button class="bg-speak-btn" onclick="bgSpeak(event)">🔊</button>'+back+'<button class="bg-ai-btn" onclick="bgAskAI(event)">🤖 שאל AI</button></div></div></div>';
   // banner logic
   const base=bgSelectedList==='all'?BAGRUT_WORDS:BAGRUT_WORDS.filter(w=>w.list===bgSelectedList);
   const unknownCount=base.filter(w=>bgUnknown.has(w.en)).length;
@@ -3526,6 +3528,13 @@ function bgBuildBack(w){
   return p.join('');
 }
 
+function bgAskAI(e){
+  e.stopPropagation();
+  if(!bgDeck.length)return;
+  const word=bgDeck[bgCurrent].en.replace(/\bsth\b/g,'something').replace(/\bsb\b/g,'somebody');
+  const q='"'+word+'" משמעות בעברית ודוגמאות';
+  window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener');
+}
 function bgFlip(){
   const c=document.getElementById('bg-main-card');
   if(!c)return;
