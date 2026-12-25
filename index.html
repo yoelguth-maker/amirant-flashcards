@@ -3548,8 +3548,16 @@ async function bgGtx(q,dts){
   if(!r.ok)throw new Error('gtx');
   return r.json();
 }
-async function bgHe(q){
-  try{const d=await bgGtx(q,'dt=t');return bgNoNikud(d[0].map(x=>x[0]).join(''));}catch(_){return '';}
+async function bgHeMany(arr){
+  if(!arr.length)return [];
+  for(let i=0;i<2;i++){
+    try{
+      const d=await bgGtx(arr.join('\n'),'dt=t');
+      const parts=bgNoNikud(d[0].map(x=>x[0]).join('')).split('\n').map(s=>s.trim()).filter(Boolean);
+      return parts.length===arr.length?parts:arr.map(()=>'');
+    }catch(_){await new Promise(r=>setTimeout(r,1500));}
+  }
+  return arr.map(()=>'');
 }
 async function bgAiFetch(term){
   const isWord=/^[a-z-]+$/i.test(term);
@@ -3577,7 +3585,8 @@ async function bgAiFetch(term){
   let exs=defs.filter(x=>x.ex).map(x=>x.ex);
   if(!exs.length&&g&&g[13]&&g[13][0])exs=g[13][0].slice(0,2).map(x=>x[0].replace(/<\/?b>/g,''));
   exs=exs.slice(0,2);
-  const [defHe,exHe]=await Promise.all([Promise.all(defs.map(x=>bgHe(x.en))),Promise.all(exs.map(x=>bgHe(x)))]);
+  const heAll=await bgHeMany(defs.map(x=>x.en).concat(exs));
+  const defHe=heAll.slice(0,defs.length),exHe=heAll.slice(defs.length);
   if(defs.length){
     html+='<div class="bg-ai-h">הסבר</div>';
     defs.forEach((x,i)=>{html+='<div class="bg-ai-row">'+(defHe[i]?bgEsc(defHe[i]):'')+'<div class="bg-ai-en" dir="ltr">'+(x.pos?'<i>'+bgEsc(x.pos)+'</i> · ':'')+bgEsc(x.en)+'</div></div>';});
