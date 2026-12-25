@@ -3541,7 +3541,8 @@ const bgAiCache={};
 function bgEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function bgNoNikud(s){return s.replace(/[֑-ׇ]/g,'');}
 function bgAiTerm(en){
-  return en.replace(/^([a-z-]+)\/[a-z-]+$/i,'$1').split(' or ')[0].replace(/\([^)]*\)/g,' ').replace(/\bsth\b/g,'something').replace(/\bsb\b/g,'somebody').replace(/,\s*etc\.?/g,'').replace(/\s+/g,' ').trim();
+  const alt=/\b(sth|sb|your)\b/.test(en)?en.split(' or ')[0]:en;
+  return alt.replace(/^([a-z-]+)\/[a-z-]+$/i,'$1').replace(/\([^)]*\)/g,' ').replace(/\bsth\b/g,'something').replace(/\bsb\b/g,'somebody').replace(/,\s*etc\.?/g,'').replace(/\s+/g,' ').trim();
 }
 async function bgGtx(q,dts){
   const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=iw&'+dts+'&q='+encodeURIComponent(q));
@@ -3576,14 +3577,15 @@ async function bgAiFetch(term){
     }
   }
   let defs=[];
-  if(d&&d[0]&&d[0].meanings){
-    d[0].meanings.forEach(m=>m.definitions.slice(0,1).forEach(df=>defs.push({pos:m.partOfSpeech,en:df.definition,ex:df.example||''})));
-  }else if(g&&g[12]){
+  if(g&&g[12]){
     g[12].forEach(m=>m[1].slice(0,1).forEach(df=>defs.push({pos:'',en:df[0],ex:''})));
+  }else if(d&&d[0]&&d[0].meanings){
+    d[0].meanings.forEach(m=>m.definitions.slice(0,1).forEach(df=>defs.push({pos:m.partOfSpeech,en:df.definition,ex:df.example||''})));
   }
   defs=defs.slice(0,3);
-  let exs=defs.filter(x=>x.ex).map(x=>x.ex);
-  if(!exs.length&&g&&g[13]&&g[13][0])exs=g[13][0].slice(0,2).map(x=>x[0].replace(/<\/?b>/g,''));
+  let exs=[];
+  if(g&&g[13]&&g[13][0])exs=g[13][0].slice(0,2).map(x=>x[0].replace(/<\/?b>/g,''));
+  if(!exs.length)exs=defs.filter(x=>x.ex).map(x=>x.ex);
   exs=exs.slice(0,2);
   const heAll=await bgHeMany(defs.map(x=>x.en).concat(exs));
   const defHe=heAll.slice(0,defs.length),exHe=heAll.slice(defs.length);
